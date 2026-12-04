@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
+import ItemReviews from '../components/ItemReviews';
 import {
   ArrowLeft,
   MapPin,
   Tag,
-  Star,
   ShieldCheck,
   Building2,
   User,
@@ -269,43 +269,8 @@ export default function ItemDetailsPage({ itemId, onBack, onNavigate }) {
               </p>
             </div>
 
-            {/* Ratings & Reviews Breakdown */}
-            <div className="border-t border-slate-100 pt-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
-                  <Star className="w-4 h-4 text-amber-500 fill-amber-400" />
-                  Rating & Reviews
-                </h3>
-                <span className="text-xs text-slate-500 font-medium">
-                  {item.review_count} verified review{item.review_count === 1 ? '' : 's'}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                <div className="text-3xl font-black text-slate-900">
-                  {item.avg_rating > 0 ? Number(item.avg_rating).toFixed(1) : 'New'}
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-1 text-amber-400">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star
-                        key={star}
-                        className={`w-4 h-4 ${
-                          star <= Math.round(Number(item.avg_rating))
-                            ? 'text-amber-400 fill-amber-400'
-                            : 'text-slate-300'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <p className="text-xs text-slate-500">
-                    {item.review_count > 0
-                      ? `Based on ${item.review_count} verified rental completion${item.review_count === 1 ? '' : 's'}`
-                      : 'No ratings yet. Be the first renter to review!'}
-                  </p>
-                </div>
-              </div>
-            </div>
+            {/* Ratings & Reviews (FR-6.7) */}
+            <ItemReviews item={item} onNavigate={onNavigate} />
           </div>
         </div>
 

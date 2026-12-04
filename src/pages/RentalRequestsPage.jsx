@@ -21,7 +21,8 @@ import {
   Mail,
   Check,
   CheckCheck,
-  Filter
+  Filter,
+  Star
 } from 'lucide-react';
 
 export default function RentalRequestsPage({ onNavigate, onSelectItem, initialView }) {
@@ -526,6 +527,17 @@ const handleCancelRequest = async (requestId) => {
                     >
                       <CreditCard className="w-4 h-4" />
                       Make Payment Now
+                    </button>
+                  )}
+
+                  {/* Renter: completed rental -> rate & review on item page (FR-6.7) */}
+                  {viewMode === 'mine' && isCompleted && user?.role === 'renter' && (
+                    <button
+                      onClick={() => onSelectItem && req.item_id && onSelectItem(req.item_id)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-xs rounded-xl transition"
+                    >
+                      <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+                      Rate &amp; Review
                     </button>
                   )}
 
