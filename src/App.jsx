@@ -247,21 +247,44 @@ function Navigation({ activeTab, setActiveTab, setSelectedItemId, unreadCount })
   );
 }
 
+function parseHashRoute() {
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  if (!raw) return { tab: 'browse', itemId: null };
+  const [tab, param] = raw.split('/');
+  if (tab === 'item-details' && param) {
+    return { tab: 'item-details', itemId: Number(param) || param };
+  }
+  return { tab: tab || 'browse', itemId: null };
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('browse');
-  const [selectedItemId, setSelectedItemId] = useState(null);
+  const initialRoute = parseHashRoute();
+  const [activeTab, setActiveTab] = useState(initialRoute.tab);
+  const [selectedItemId, setSelectedItemId] = useState(initialRoute.itemId);
   // Holds the pre-selected recipient when navigating to Messages from item details
   const [messageRecipient, setMessageRecipient] = useState(null);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const route = parseHashRoute();
+      setActiveTab(route.tab);
+      setSelectedItemId(route.itemId);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const handleSelectItem = (itemId) => {
     setSelectedItemId(itemId);
     setActiveTab('item-details');
+    window.location.hash = `#/item-details/${itemId}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToBrowse = () => {
     setSelectedItemId(null);
     setActiveTab('browse');
+    window.location.hash = '#/browse';
   };
 
   /**
@@ -277,6 +300,7 @@ export default function App() {
       setMessageRecipient(null);
     }
     setActiveTab(tab);
+    window.location.hash = `#/${tab}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

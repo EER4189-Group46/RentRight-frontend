@@ -20,8 +20,23 @@ const TABS = [
 ];
 
 export default function AdminDashboardPage({ onNavigate }) {
-  const { user, token, isAuthenticated } = useAuth();
-  const [activeTab, setActiveTab] = useState('users');
+  const { user, token, isAuthenticated, loading } = useAuth();
+  const [activeTab, setActiveTab] = useState(
+    () => sessionStorage.getItem('rentright_admin_tab') || 'users'
+  );
+
+  const handleTabChange = (tabId) => {
+    setActiveTab(tabId);
+    sessionStorage.setItem('rentright_admin_tab', tabId);
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-lg mx-auto bg-white border border-slate-200 rounded-3xl p-8 text-center text-sm text-slate-500 shadow-sm">
+        Restoring admin session...
+      </div>
+    );
+  }
 
   if (!isAuthenticated || user?.role !== 'admin') {
     return (
@@ -68,7 +83,7 @@ export default function AdminDashboardPage({ onNavigate }) {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => handleTabChange(tab.id)}
                 className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
                   active
                     ? 'bg-emerald-600 text-white shadow-sm'
