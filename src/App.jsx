@@ -10,6 +10,7 @@ import RentalRequestsPage from './pages/RentalRequestsPage';
 import PaymentHistoryPage from './pages/PaymentHistoryPage';
 import EarningsPage from './pages/EarningsPage';
 import MessagesPage from './pages/MessagesPage';
+import AdminDashboardPage from './pages/AdminDashboardPage';
 import {
   Package,
   Search,
@@ -19,13 +20,15 @@ import {
   DollarSign,
   Calendar,
   Sparkles,
-  MessageSquare
+  MessageSquare,
+  Shield
 } from 'lucide-react';
 
 function Navigation({ activeTab, setActiveTab, setSelectedItemId, unreadCount }) {
   const { user, token, isAuthenticated } = useAuth();
   const isProvider = user?.role === 'provider';
   const isRenter = user?.role === 'renter';
+  const isAdmin = user?.role === 'admin';
   const [pendingRequestsCount, setPendingRequestsCount] = useState(0);
 
   useEffect(() => {
@@ -138,8 +141,23 @@ function Navigation({ activeTab, setActiveTab, setSelectedItemId, unreadCount })
             </>
           )}
 
+          {/* Admin Specific Tab */}
+          {isAuthenticated && isAdmin && (
+            <button
+              onClick={() => handleNav('admin')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                activeTab === 'admin'
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold'
+                  : 'text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              <Shield className="w-4 h-4 text-emerald-600" />
+              <span>Admin Panel</span>
+            </button>
+          )}
+
           {/* Renter Specific Tabs */}
-          {isAuthenticated && !isProvider && (
+          {isAuthenticated && isRenter && (
             <>
               <button
                 onClick={() => handleNav('requests')}
@@ -229,21 +247,44 @@ function Navigation({ activeTab, setActiveTab, setSelectedItemId, unreadCount })
   );
 }
 
+function parseHashRoute() {
+  const raw = window.location.hash.replace(/^#\/?/, '').trim();
+  if (!raw) return { tab: 'browse', itemId: null };
+  const [tab, param] = raw.split('/');
+  if (tab === 'item-details' && param) {
+    return { tab: 'item-details', itemId: Number(param) || param };
+  }
+  return { tab: tab || 'browse', itemId: null };
+}
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState('browse');
-  const [selectedItemId, setSelectedItemId] = useState(null);
+  const initialRoute = parseHashRoute();
+  const [activeTab, setActiveTab] = useState(initialRoute.tab);
+  const [selectedItemId, setSelectedItemId] = useState(initialRoute.itemId);
   // Holds the pre-selected recipient when navigating to Messages from item details
   const [messageRecipient, setMessageRecipient] = useState(null);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const route = parseHashRoute();
+      setActiveTab(route.tab);
+      setSelectedItemId(route.itemId);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const handleSelectItem = (itemId) => {
     setSelectedItemId(itemId);
     setActiveTab('item-details');
+    window.location.hash = `#/item-details/${itemId}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToBrowse = () => {
     setSelectedItemId(null);
     setActiveTab('browse');
+    window.location.hash = '#/browse';
   };
 
   /**
@@ -259,6 +300,7 @@ export default function App() {
       setMessageRecipient(null);
     }
     setActiveTab(tab);
+    window.location.hash = `#/${tab}`;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -305,6 +347,7 @@ export default function App() {
           {activeTab === 'login' && <LoginPage onNavigate={handleNavigate} />}
           {activeTab === 'register' && <RegisterPage onNavigate={handleNavigate} />}
           {activeTab === 'profile' && <ProfilePage onNavigate={handleNavigate} />}
+          {activeTab === 'admin' && <AdminDashboardPage onNavigate={handleNavigate} />}
           {activeTab === 'messages' && (
             <MessagesPage
               initialRecipient={messageRecipient}

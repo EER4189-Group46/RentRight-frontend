@@ -38,10 +38,12 @@ export default function LoginPage({ onNavigate }) {
     setError('');
 
     try {
-      await login(formData.email, formData.password);
+      const loggedInUser = await login(formData.email, formData.password);
       setSuccess(true);
       setTimeout(() => {
-        if (onNavigate) onNavigate('profile');
+        if (onNavigate) {
+          onNavigate(loggedInUser?.role === 'admin' ? 'admin' : 'profile');
+        }
       }, 700);
     } catch (err) {
       setError(err.message || 'Login failed. Please check your credentials.');
